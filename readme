@@ -1,0 +1,56 @@
+# U.S. Congress Cosponsorship Networks (Derived Data)
+
+This folder contains legislator-by-legislator cosponsorship networks and
+associated files derived from the U.S. Congress cosponsorship data collected
+by James Fowler (Fowler 2006a, 2006b). Raw source files
+(`sponsors.txt`, `cosponsors.txt`, `dates.txt`, `passedbills.txt`,
+`Passedam.txt`, `cospcount.txt`) are NOT included here; see "Source data"
+below.
+
+## Files
+
+Files come in matched sets, one per time window. The suffix
+`<start>_<end>` denotes the window of bill introduction years,
+interpreted as the half-open interval [start, end), i.e.
+`cosp_matrix_1995_2000.mtx` covers bills introduced in 1995-1999.
+
+### 1. cosp_matrix_<start>_<end>.mtx
+- Sparse symmetric matrix in MatrixMarket format.
+- Read in R with:
+      library(Matrix)
+      A <- readMM("cosp_matrix_1995_2000.mtx")
+- Dimension: n x n, where n = number of legislators active (as sponsor
+  or cosponsor) in the window.
+- Entry A[i,j] = number of bills in the window on which legislators i
+  and j both appear (as sponsor or cosponsor). Sponsoring and
+  cosponsoring are treated identically. Diagonal is set to 0.
+- To obtain a binary (unweighted) network: A_bin <- (A > 0) * 1
+
+### 2. member_code_<start>_<end>.csv
+- Maps matrix row/column index to legislator identifier.
+- Written by write.csv() from an R vector, so it has two columns:
+  column 1 = row/column index in the matrix (1-based),
+  column 2 ("x") = legislator ID code as used in Fowler's
+  sponsors.txt / cosponsors.txt (ICPSR-style member codes).
+- Row k of this file corresponds to row/column k of the matching
+  .mtx file. IDs are sorted in increasing numeric order.
+
+
+## Time windows
+
+- Five-year windows: 1970-1975, 1975-1980, ..., 2000-2005.
+- Pooled window: 1970-2010 (all available years; data end in 2004).
+- Bill year is taken from the first field (year) of dates.txt
+  (bill introduction date).
+
+
+## Source data
+
+Raw data: James H. Fowler, cosponsorship data,
+http://jhfowler.ucsd.edu/cosponsorship.htm
+
+Please cite:
+- Fowler, J. H. (2006). Connecting the Congress: A Study of
+  Cosponsorship Networks. Political Analysis 14(4), 456-487.
+- Fowler, J. H. (2006). Legislative Cosponsorship Networks in the U.S.
+  House and Senate. Social Networks 28(4), 454-465.
